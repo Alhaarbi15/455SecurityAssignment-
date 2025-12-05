@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Madrasti Security Prototype</title>
+
+    <style>
+        body {
+            background: #f2f2f2;
+            font-family: Arial, sans-serif;
+            padding: 40px;
+        }
+        .container {
+            background: #fff;
+            width: 380px;
+            margin: auto;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 12px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #1976d2;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+        .msg {
+            margin-top: 15px;
+            padding: 10px;
+            background: #ffe0e0;
+            border-left: 4px solid red;
+            display: none;
+        }
+        .ok {
+            background: #e0ffe5;
+            border-left: 4px solid green;
+        }
+    </style>
+
+</head>
+<body>
+
+<div class="container">
+    <h2>Madrasti Login (Security Prototype)</h2>
+
+    <input id="username" placeholder="Enter username">
+    <input id="password" placeholder="Enter password" type="password">
+
+    <button onclick="login()">Login</button>
+
+    <div id="msg" class="msg"></div>
+
+   <div style="background:#eef4ff;padding:15px;border-radius:8px;margin-top:20px;">
+    <h3>🧩 How This Prototype Works</h3>
+
+    <p><strong>1) Input Validation (Prevents harmful input)</strong></p>
+    <ul>
+        <li>The prototype checks the user input before processing it.</li>
+        <li>If the system detects HTML tags such as <code>&lt;script&gt;</code>, it treats them as an XSS attempt.</li>
+        <li>The prototype displays:<br>
+            <span style="color:red;">❌ Invalid characters detected</span>
+        </li>
+    </ul>
+
+    <p><strong>2) Rate Limiting (Prevents brute-force and login flooding)</strong></p>
+    <ul>
+        <li>This simulates morning traffic on the Madrasti platform.</li>
+        <li>If a user attempts to log in more than 5 times within one minute:</li>
+        <li>The system temporarily blocks the login and displays:<br>
+            <span style="color:red;">❌ Too many attempts. Please wait 1 minute.</span>
+        </li>
+        <li>This protects against:
+            <ul>
+                <li>Brute-force attacks</li>
+                <li>Login flooding</li>
+                <li>DoS attacks on the login page</li>
+            </ul>
+        </li>
+    </ul>
+
+    <p><strong>3) Authorization Message (Prototype only — not real authentication)</strong></p>
+    <ul>
+        <li>This prototype does not connect to a real database.</li>
+        <li>If the user enters the following credentials:<br>
+            <code>user: student</code><br>
+            <code>pass: 1234</code>
+        </li>
+        <li>The prototype displays:<br>
+            <span style="color:green;">✅ Login successful (Prototype only)</span>
+        </li>
+        <li>Otherwise, it displays:<br>
+            <span style="color:red;">❌ Invalid username or password</span>
+        </li>
+    </ul>
+
+    <p><em>This prototype is for demonstration purposes only and does not perform real authentication.</em></p>
+</div>
+
+
+
+<script>
+let attempts = {};
+let limitWindow = 60000; // 60 seconds
+let maxAttempts = 5;
+
+function login() {
+    const user = document.getElementById("username").value;
+    const pass = document.getElementById("password").value;
+    const msg = document.getElementById("msg");
+
+    msg.style.display = "block";
+
+    // 1) Input validation
+    if (user.includes("<script>") || pass.includes("<script>")) {
+        msg.innerHTML = "Invalid characters detected.";
+        return;
+    }
+
+    // 2) Simple Rate Limiting Simulation
+    const now = Date.now();
+
+    if (!attempts[user]) attempts[user] = [];
+    attempts[user] = attempts[user].filter(t => now - t < limitWindow);
+
+    if (attempts[user].length >= maxAttempts) {
+        msg.innerHTML = "Too many attempts. Please wait 1 minute.";
+        return;
+    }
+
+    attempts[user].push(now);
+
+    // 3) Mock authentication
+    if (user === "student" && pass === "1234") {
+        msg.classList.add("ok");
+        msg.innerHTML = "Login successful! (Prototype only)";
+    } else {
+        msg.classList.remove("ok");
+        msg.innerHTML = "Invalid username or password.";
+    }
+}
+</script>
+
+</body>
+</html>
